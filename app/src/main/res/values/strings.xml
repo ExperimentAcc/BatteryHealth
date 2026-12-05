@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Battery Health</string>
+    <string name="accessibility_service_description">Adds a Battery Health shortcut. When you tap the Accessibility button, Battery Health opens instantly. This service does not read your screen, does not monitor events and does not run in the background.</string>
+</resources>

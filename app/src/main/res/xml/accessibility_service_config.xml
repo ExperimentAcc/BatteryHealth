@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Accessibility-button-only service.
+    - accessibilityEventTypes is intentionally NOT declared (default = none), so the system never
+      delivers a single event to this service: zero background monitoring, zero battery use.
+    - canRetrieveWindowContent=false: the service can never read the screen.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestAccessibilityButton"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/accessibility_service_description"
+    android:notificationTimeout="0"
+    android:settingsActivity="com.batteryhealth.app.MainActivity" />
