@@ -1,51 +1,49 @@
-# Battery Health (Android · Kotlin · Jetpack Compose · Material 3)
+# 🔋 Battery Health
 
-minSdk 28 (Android 9) · targetSdk / compileSdk 35 (Android 15)
+**Lightweight, zero-background-drain battery capacity & cycle count viewer for Android 9 – 15** (built with Kotlin, Jetpack Compose, and Material 3).
 
-## Build
+[![GitHub Release](https://shields.io)](https://github.com)
+[![License: MIT](https://shields.io)](LICENSE)
+[![Android 9–15](https://shields.io–%2015%20(API%2028–35)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com)
+[![Powered by Shizuku](https://shields.io)](https://rikka.app)
+
+---
+
+## ✨ Highlights & Architecture
+
+* **Zero Background Work**: No background services, `WorkManager` jobs, notifications, or broadcast receivers.
+* **On-Demand Shizuku**: Queries hardware parameters only when you trigger a sync.
+* **No Launcher Icon**: Accessible via Quick Settings tile (long-press), App Info, or Accessibility shortcut.
+* **Local History**: Tracks timestamped readings locally via `SharedPreferences` with a Material 3 trend chart.
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="23%" alt="Main Screen" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="23%" alt="Capacity Details" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="23%" alt="Trends" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" width="23%" alt="Settings" />
+</p>
+
+---
+
+## 🚀 Setup & Usage
+
+1. Install the APK from [Releases](https://github.com).
+2. Set up [Shizuku](https://rikka.app) via Wireless Debugging, ADB, or Root.
+3. Open the app via **Quick Settings tile (long-press)**, **App Info settings**, or the **Accessibility shortcut** (allow restricted settings on Android 13–15 if prompted).
+4. Tap **Sync now** and grant Shizuku access.
+
+---
+
+## 🛠️ Build & License
 
 ```bash
-./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk  (debug-key signed)
-./gradlew assembleDebug
+git clone https://github.com
+cd BatteryHealth
+./gradlew assembleRelease
 ```
-
-Or open the folder in Android Studio (Ladybug or newer, JDK 17) and sync.
-Create `local.properties` with `sdk.dir=/path/to/Android/sdk` if Android Studio doesn't do it for you.
-
-## Opening the app (there is NO launcher icon)
-
-* Settings → Apps → Battery Health → **Additional settings in the app**  (`APPLICATION_PREFERENCES`)
-* Accessibility button shortcut: Settings → Accessibility → Battery Health → enable shortcut,
-  then tap the Accessibility button (nav bar or floating button).
-  On Android 13+ sideloaded apps first need *App info → ⋮ → Allow restricted settings*.
-* From Android Studio: Run configuration → Launch Options → *Nothing*, or
-  `adb shell am start -n com.batteryhealth.app/.MainActivity`
-
-## Shizuku
-
-Install & start Shizuku, open the app, tap **Sync now**, grant permission. Commands run only on that tap:
-
-1. `dumpsys batterystats` → `Capacity:` (design) + `Last learned battery capacity:` (current full)
-2. fallback: `/sys/class/power_supply/{battery,bms}/charge_full[_design]`, `dumpsys battery` → `mSavedBatteryAsoc`
-   (values > 100,000 are µAh and divided by 1,000)
-3. cycle count: `dumpsys battery` (`cycle_count`) → `dumpsys batterystats` → sysfs `cycle_count` → `mSavedBatteryUsage`;
-   otherwise shown as **Not exposed by device**
-4. Maximum capacity % = learned / design × 100
-
-Results + a timestamped history entry are saved in SharedPreferences, so you can stop Shizuku immediately.
-
-## Zero background work
-
-No background services, WorkManager, notifications or receivers. `BatteryShortcutService` declares no event
-types and `canRetrieveWindowContent=false`; it only reacts to the Accessibility button click.
-
-## Structure
-
-```
-app/src/main/java/com/batteryhealth/app/
-  MainActivity.kt · BatteryShortcutService.kt · BatteryViewModel.kt
-  data/  BatteryModels · BatteryParser · BatteryRepository · ShizukuShell
-  ui/    BatteryHealthScreen · LearnMoreScreen · HealthChart · SettingsComponents · theme/Theme.kt
-```
-
-Before publishing, replace the debug `signingConfig` in `app/build.gradle.kts` with your own release keystore.
+* **Reqs**: JDK 17, `compileSdk 35` (`minSdk 28` / `targetSdk 35`).
+* Distributed under the **MIT License** (see `LICENSE`).
