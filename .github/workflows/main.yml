@@ -4,7 +4,12 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch: 
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g., v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -13,6 +18,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Determine Tag Name
+        id: vars
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "TAG=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -21,7 +35,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          
+
       - name: Decode Keystore
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -38,15 +52,16 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk BatteryHealth-${{ github.ref_name }}.apk
+        run: cp app/build/outputs/apk/release/app-release.apk BatteryHealth-${{ steps.vars.outputs.TAG }}.apk
 
       - name: Create GitHub Release with Auto Notes
         uses: softprops/action-gh-release@v2
         with:
-          files: BatteryHealth-${{ github.ref_name }}.apk
+          tag_name: ${{ steps.vars.outputs.TAG }}
+          files: BatteryHealth-${{ steps.vars.outputs.TAG }}.apk
           generate_release_notes: true
           body: |
-            ### 🔋 Battery Health — Initial Release (${{ github.ref_name }})
+            ### 🔋 Battery Health — Initial Release (${{ steps.vars.outputs.TAG }})
             Lightweight, zero-background-drain battery health & cycle count viewer powered by **Shizuku** (Android 9 – 15).
 
             #### ✨ Highlights
