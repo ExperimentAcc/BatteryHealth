@@ -1,0 +1,66 @@
+name: Build & Release Signed APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode Keystore
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: echo "$SIGNING_KEY" | base64 --decode > app/release.jks
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Signed Release APK
+        env:
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk BatteryHealth-${{ github.ref_name }}.apk
+
+      - name: Create GitHub Release with Auto Notes
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BatteryHealth-${{ github.ref_name }}.apk
+          generate_release_notes: true
+          body: |
+            ### 🔋 Battery Health — Initial Release (${{ github.ref_name }})
+            Lightweight, zero-background-drain battery health & cycle count viewer powered by **Shizuku** (Android 9 – 15).
+
+            #### ✨ Highlights
+            - **On-Demand Sync Only**: Runs `dumpsys batterystats` / `sysfs` only when you tap **Sync now**—zero background services, alarms, or battery drain.
+            - **No Launcher Clutter**: Open via **Long-pressing the Quick Settings Tile**, **Accessibility shortcut**, or *Settings → Apps → Battery Health → Additional settings in the app*.
+            - **Full Metrics**: Design vs. learned capacity, maximum capacity %, cycle count (when exposed by OEM), and timestamped history.
+
+            #### 📋 Quick Setup
+            1. Install & start **Shizuku**.
+            2. Add the **Battery Health** Quick Settings tile (or enable in *Settings → Accessibility*).
+            3. Tap **Sync now** and grant Shizuku permission once.
+            *(Android 13+ users: If Accessibility is restricted for sideloaded APKs, open App Info → `⋮` → **Allow restricted settings**.)*
+
+            ---
+            ### 📝 Changelog
