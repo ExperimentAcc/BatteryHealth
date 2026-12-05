@@ -1,4 +1,4 @@
-# 🔋 Battery Health
+# Battery Health
 
 **Lightweight, zero-background-drain battery capacity & cycle count viewer for Android 9 – 15** (built with Kotlin, Jetpack Compose, and Material 3).
 
