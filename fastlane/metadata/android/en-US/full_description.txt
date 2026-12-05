@@ -1,0 +1,16 @@
+Battery Health is a lightweight, open-source battery capacity and cycle count viewer for Android 9 to 15, built with Kotlin and Jetpack Compose.
+
+Unlike traditional battery monitors that run continuous background services, Battery Health runs zero background processes, alarms, or WorkManager jobs. It queries system battery statistics on-demand via Shizuku only when you tap Sync now.
+
+Key Features:
+• Design vs. Learned Capacity: Compare factory design capacity against your battery's current learned full capacity (mAh) and maximum capacity percentage.
+• Cycle Count & History: Reads hardware cycle count (when exposed by the device) and saves timestamped readings locally so you can track battery wear over time.
+• Zero Background Drain: No background services, notifications, or network permissions—you can even stop Shizuku immediately after syncing.
+• Clutter-Free Access (No Launcher Icon): Keeps your home screen clean. Open the app by long-pressing the Battery Health Quick Settings tile, using the Accessibility shortcut, or via App Info → Additional settings in the app.
+
+Setup Instructions:
+1. Install and start Shizuku.
+2. Add the Battery Health tile to your Quick Settings panel (or enable it in Settings → Accessibility → Battery Health).
+3. Long-press the Quick Settings tile to open the app, tap Sync now, and grant Shizuku permission.
+
+Note for Android 13–15 users: If Android restricts the Accessibility toggle for sideloaded APKs, open Settings → Apps → Battery Health → tap the 3-dot menu (⋮) → Allow restricted settings.
