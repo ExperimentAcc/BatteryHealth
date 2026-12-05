@@ -1,0 +1,26 @@
+name: Unzip BatteryHealth
+
+on:
+  workflow_dispatch: # Allows you to run this manually from the Actions tab
+
+jobs:
+  unzip-file:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to push the unzipped files back to the repo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip BatteryHealth.zip to root
+        run: |
+          unzip -o BatteryHealth.zip -d .
+
+      - name: Commit and push extracted files
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .
+          git commit -m "Extract BatteryHealth.zip to root" || echo "No changes to commit"
+          git push
