@@ -1,0 +1,1 @@
+On-demand battery capacity & cycle count viewer powered by Shizuku
